@@ -1,0 +1,851 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Trace — 성장의 기록</title>
+  <meta name="description" content="레슨 피드백을 기록하고, 내가 얼마나 성장했는지 확인하세요. 연습생을 위한 성장 트래킹 앱." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --gold: #C9A84C;
+      --gold-light: #E8C97A;
+      --black: #0A0A0A;
+      --dark: #111111;
+      --mid: #1A1A1A;
+      --border: rgba(201, 168, 76, 0.15);
+      --text: #E8E4DC;
+      --text-dim: rgba(232, 228, 220, 0.55);
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: 'DM Sans', sans-serif;
+      background: var(--black);
+      color: var(--text);
+      overflow-x: hidden;
+      line-height: 1.6;
+    }
+
+    /* Grain overlay */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");
+      opacity: 0.35;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    /* NAV */
+    nav {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      z-index: 100;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 24px 48px;
+      background: linear-gradient(to bottom, rgba(10,10,10,0.95), transparent);
+    }
+
+    .logo {
+      font-family: 'Playfair Display', serif;
+      font-size: 22px;
+      letter-spacing: 0.08em;
+      color: var(--gold);
+    }
+
+    .nav-cta {
+      font-size: 13px;
+      font-weight: 500;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--text-dim);
+      text-decoration: none;
+      transition: color 0.2s;
+    }
+    .nav-cta:hover { color: var(--gold); }
+
+    /* HERO */
+    .hero {
+      position: relative;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: flex-start;
+      padding: 120px 48px 80px;
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+
+    .hero-eyebrow {
+      font-size: 11px;
+      font-weight: 500;
+      letter-spacing: 0.25em;
+      text-transform: uppercase;
+      color: var(--gold);
+      margin-bottom: 32px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .hero-eyebrow::before {
+      content: '';
+      display: block;
+      width: 32px;
+      height: 1px;
+      background: var(--gold);
+    }
+
+    .hero-title {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(52px, 7vw, 96px);
+      line-height: 1.05;
+      font-weight: 700;
+      max-width: 700px;
+      margin-bottom: 12px;
+    }
+
+    .hero-title em {
+      font-style: italic;
+      color: var(--gold);
+    }
+
+    .hero-title-sub {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(36px, 4.5vw, 64px);
+      line-height: 1.1;
+      font-weight: 400;
+      color: var(--text-dim);
+      margin-bottom: 48px;
+    }
+
+    .hero-desc {
+      font-size: 17px;
+      color: var(--text-dim);
+      max-width: 480px;
+      margin-bottom: 56px;
+      font-weight: 300;
+    }
+
+    /* WAITLIST FORM */
+    .waitlist-form {
+      display: flex;
+      gap: 0;
+      max-width: 440px;
+      width: 100%;
+    }
+
+    .waitlist-form input {
+      flex: 1;
+      background: rgba(255,255,255,0.05);
+      border: 1px solid var(--border);
+      border-right: none;
+      color: var(--text);
+      font-family: 'DM Sans', sans-serif;
+      font-size: 14px;
+      padding: 16px 20px;
+      outline: none;
+      border-radius: 2px 0 0 2px;
+      transition: border-color 0.2s;
+    }
+
+    .waitlist-form input::placeholder { color: rgba(232,228,220,0.3); }
+    .waitlist-form input:focus { border-color: rgba(201,168,76,0.4); }
+
+    .waitlist-form button {
+      background: var(--gold);
+      color: var(--black);
+      border: none;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 12px;
+      font-weight: 500;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      padding: 16px 28px;
+      cursor: pointer;
+      border-radius: 0 2px 2px 0;
+      white-space: nowrap;
+      transition: background 0.2s, transform 0.1s;
+    }
+
+    .waitlist-form button:hover { background: var(--gold-light); }
+    .waitlist-form button:active { transform: scale(0.98); }
+
+    .form-note {
+      margin-top: 12px;
+      font-size: 12px;
+      color: var(--text-dim);
+    }
+
+    /* PROBLEM SECTION */
+    .section {
+      position: relative;
+      z-index: 1;
+    }
+
+    .problem {
+      padding: 120px 48px;
+      max-width: 1200px;
+      margin: 0 auto;
+      border-top: 1px solid var(--border);
+    }
+
+    .problem-layout {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 80px;
+      align-items: center;
+    }
+
+    .section-label {
+      font-size: 11px;
+      font-weight: 500;
+      letter-spacing: 0.25em;
+      text-transform: uppercase;
+      color: var(--gold);
+      margin-bottom: 24px;
+    }
+
+    .problem-title {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(28px, 3.5vw, 46px);
+      line-height: 1.2;
+      margin-bottom: 32px;
+    }
+
+    .problem-body {
+      font-size: 16px;
+      color: var(--text-dim);
+      font-weight: 300;
+      line-height: 1.8;
+    }
+
+    .quote-block {
+      background: var(--mid);
+      border-left: 2px solid var(--gold);
+      padding: 32px 36px;
+      border-radius: 0 4px 4px 0;
+    }
+
+    .quote-text {
+      font-family: 'Playfair Display', serif;
+      font-size: 20px;
+      font-style: italic;
+      line-height: 1.6;
+      color: var(--text);
+      margin-bottom: 16px;
+    }
+
+    .quote-source {
+      font-size: 12px;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      color: var(--gold);
+    }
+
+    /* FEATURE VISUAL */
+    .feature {
+      padding: 80px 48px 120px;
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+
+    .feature-header {
+      text-align: center;
+      margin-bottom: 80px;
+    }
+
+    .feature-title {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(32px, 4vw, 54px);
+      line-height: 1.15;
+      margin-bottom: 16px;
+    }
+
+    .feature-sub {
+      font-size: 16px;
+      color: var(--text-dim);
+      max-width: 480px;
+      margin: 0 auto;
+      font-weight: 300;
+    }
+
+    /* MOCK APP SCREEN */
+    .app-mock {
+      background: var(--mid);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 32px;
+      max-width: 680px;
+      margin: 0 auto;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .app-mock::before {
+      content: '';
+      position: absolute;
+      top: -60px; right: -60px;
+      width: 200px; height: 200px;
+      background: radial-gradient(circle, rgba(201,168,76,0.12) 0%, transparent 70%);
+      pointer-events: none;
+    }
+
+    .app-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      margin-bottom: 28px;
+    }
+
+    .app-date {
+      font-size: 11px;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      color: var(--text-dim);
+    }
+
+    .app-title-text {
+      font-family: 'Playfair Display', serif;
+      font-size: 22px;
+      color: var(--text);
+    }
+
+    .growth-badge {
+      background: rgba(201,168,76,0.15);
+      border: 1px solid rgba(201,168,76,0.3);
+      color: var(--gold);
+      font-size: 11px;
+      font-weight: 500;
+      letter-spacing: 0.1em;
+      padding: 6px 12px;
+      border-radius: 100px;
+      text-transform: uppercase;
+    }
+
+    /* Timeline */
+    .timeline {
+      margin-bottom: 28px;
+    }
+
+    .timeline-item {
+      display: grid;
+      grid-template-columns: 80px 1fr;
+      gap: 16px;
+      align-items: start;
+      margin-bottom: 20px;
+      padding-bottom: 20px;
+      border-bottom: 1px solid rgba(255,255,255,0.05);
+    }
+
+    .timeline-item:last-child {
+      border-bottom: none;
+      margin-bottom: 0;
+      padding-bottom: 0;
+    }
+
+    .tl-date {
+      font-size: 11px;
+      color: var(--text-dim);
+      padding-top: 2px;
+      letter-spacing: 0.05em;
+    }
+
+    .tl-content {}
+
+    .tl-tag {
+      display: inline-block;
+      font-size: 10px;
+      font-weight: 500;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      padding: 3px 8px;
+      border-radius: 3px;
+      margin-bottom: 6px;
+    }
+
+    .tl-tag.dance { background: rgba(100,150,255,0.15); color: #8aaeff; }
+    .tl-tag.vocal { background: rgba(255,150,100,0.15); color: #ffaa88; }
+    .tl-tag.resolved { background: rgba(100,200,130,0.15); color: #88dda0; }
+
+    .tl-text {
+      font-size: 14px;
+      color: var(--text);
+      line-height: 1.5;
+    }
+
+    .tl-resolved {
+      font-size: 12px;
+      color: #88dda0;
+      margin-top: 4px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .tl-resolved::before {
+      content: '✓';
+      font-size: 10px;
+    }
+
+    /* Growth bar */
+    .growth-section {
+      background: rgba(0,0,0,0.3);
+      border-radius: 8px;
+      padding: 20px;
+    }
+
+    .growth-label {
+      font-size: 11px;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      color: var(--text-dim);
+      margin-bottom: 16px;
+    }
+
+    .growth-item {
+      margin-bottom: 12px;
+    }
+
+    .growth-item-header {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12px;
+      color: var(--text-dim);
+      margin-bottom: 6px;
+    }
+
+    .growth-bar-bg {
+      background: rgba(255,255,255,0.06);
+      border-radius: 100px;
+      height: 4px;
+      overflow: hidden;
+    }
+
+    .growth-bar-fill {
+      height: 100%;
+      border-radius: 100px;
+      background: linear-gradient(to right, var(--gold), var(--gold-light));
+      transition: width 1s ease;
+    }
+
+    /* HOW IT WORKS */
+    .how {
+      padding: 120px 48px;
+      background: var(--dark);
+      border-top: 1px solid var(--border);
+    }
+
+    .how-inner {
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+
+    .how-title {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(28px, 3.5vw, 46px);
+      text-align: center;
+      margin-bottom: 80px;
+    }
+
+    .steps {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 48px;
+    }
+
+    .step {
+      position: relative;
+    }
+
+    .step-num {
+      font-family: 'Playfair Display', serif;
+      font-size: 64px;
+      color: rgba(201,168,76,0.12);
+      line-height: 1;
+      margin-bottom: -16px;
+    }
+
+    .step-title {
+      font-size: 18px;
+      font-weight: 500;
+      margin-bottom: 12px;
+      color: var(--text);
+    }
+
+    .step-desc {
+      font-size: 15px;
+      color: var(--text-dim);
+      font-weight: 300;
+      line-height: 1.7;
+    }
+
+    /* CTA */
+    .cta {
+      padding: 140px 48px;
+      max-width: 1200px;
+      margin: 0 auto;
+      text-align: center;
+    }
+
+    .cta-title {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(36px, 5vw, 72px);
+      line-height: 1.1;
+      margin-bottom: 24px;
+    }
+
+    .cta-title em {
+      font-style: italic;
+      color: var(--gold);
+    }
+
+    .cta-desc {
+      font-size: 17px;
+      color: var(--text-dim);
+      max-width: 400px;
+      margin: 0 auto 48px;
+      font-weight: 300;
+    }
+
+    .cta-form {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .cta-form .waitlist-form {
+      max-width: 400px;
+    }
+
+    .cta-ask {
+      font-size: 14px;
+      color: var(--text-dim);
+      font-weight: 300;
+    }
+
+    .cta-ask-input {
+      margin-top: 8px;
+      width: 400px;
+      background: rgba(255,255,255,0.04);
+      border: 1px solid var(--border);
+      color: var(--text);
+      font-family: 'DM Sans', sans-serif;
+      font-size: 14px;
+      font-weight: 300;
+      padding: 14px 18px;
+      outline: none;
+      border-radius: 2px;
+      resize: none;
+      height: 80px;
+      transition: border-color 0.2s;
+    }
+
+    .cta-ask-input::placeholder { color: rgba(232,228,220,0.25); }
+    .cta-ask-input:focus { border-color: rgba(201,168,76,0.35); }
+
+    /* FOOTER */
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 40px 48px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+
+    .footer-logo {
+      font-family: 'Playfair Display', serif;
+      font-size: 18px;
+      color: var(--gold);
+      letter-spacing: 0.08em;
+    }
+
+    .footer-note {
+      font-size: 12px;
+      color: var(--text-dim);
+    }
+
+    /* DECORATIVE LINE */
+    .deco-line {
+      width: 1px;
+      height: 80px;
+      background: linear-gradient(to bottom, transparent, var(--gold), transparent);
+      margin: 0 auto;
+      opacity: 0.4;
+    }
+
+    /* SUCCESS STATE */
+    .success-msg {
+      display: none;
+      color: var(--gold);
+      font-size: 14px;
+      margin-top: 12px;
+      letter-spacing: 0.05em;
+    }
+
+    /* RESPONSIVE */
+    @media (max-width: 768px) {
+      nav { padding: 20px 24px; }
+
+      .hero { padding: 100px 24px 60px; }
+
+      .problem { padding: 80px 24px; }
+      .problem-layout { grid-template-columns: 1fr; gap: 40px; }
+
+      .feature { padding: 60px 24px 80px; }
+
+      .how { padding: 80px 24px; }
+      .steps { grid-template-columns: 1fr; gap: 40px; }
+
+      .cta { padding: 100px 24px; }
+      .cta-ask-input { width: 100%; }
+
+      footer { padding: 32px 24px; flex-direction: column; gap: 12px; text-align: center; }
+
+      .waitlist-form { flex-direction: column; }
+      .waitlist-form input { border-right: 1px solid var(--border); border-bottom: none; border-radius: 2px 2px 0 0; }
+      .waitlist-form button { border-radius: 0 0 2px 2px; }
+    }
+
+    /* Animation */
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(24px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .hero > * {
+      animation: fadeUp 0.7s ease both;
+    }
+
+    .hero-eyebrow { animation-delay: 0.1s; }
+    .hero-title { animation-delay: 0.2s; }
+    .hero-title-sub { animation-delay: 0.3s; }
+    .hero-desc { animation-delay: 0.4s; }
+    .waitlist-form { animation-delay: 0.5s; }
+    .form-note { animation-delay: 0.6s; }
+  </style>
+</head>
+<body>
+
+  <!-- NAV -->
+  <nav>
+    <div class="logo">Trace</div>
+    <a href="#waitlist" class="nav-cta">사전 등록 →</a>
+  </nav>
+
+  <!-- HERO -->
+  <section class="hero section">
+    <div class="hero-eyebrow">연습생을 위한 성장 트래킹</div>
+    <h1 class="hero-title">나는 <em>나아지고</em><br>있는 걸까</h1>
+    <p class="hero-title-sub">이제 확인할 수 있어요.</p>
+    <p class="hero-desc">
+      레슨 피드백을 기록하고, 시간이 지나며 무엇이 달라졌는지 눈으로 확인하세요. 
+      성장 실감이 불안을 줄입니다.
+    </p>
+    <form class="waitlist-form" id="hero-form" onsubmit="handleSubmit(event, 'hero')">
+      <input type="email" placeholder="이메일 주소" required />
+      <button type="submit">사전 등록</button>
+    </form>
+    <p class="form-note">출시 시 가장 먼저 알려드립니다. 스팸 없음.</p>
+    <p class="success-msg" id="hero-success">✓ 등록됐어요. 출시 소식 전해드릴게요.</p>
+  </section>
+
+  <div class="deco-line"></div>
+
+  <!-- PROBLEM -->
+  <section class="problem section">
+    <div class="problem-layout">
+      <div>
+        <p class="section-label">문제</p>
+        <h2 class="problem-title">매일 피드백을 받는데<br>성장이 느껴지지 않는다</h2>
+        <p class="problem-body">
+          레슨을 마치고 돌아오면 오늘 받은 피드백을 메모장에 적거나, 기억에만 의존합니다. 
+          그 기록이 쌓이지 않으니 "3개월 전에 지적받은 것들이 해결됐는지" 알 방법이 없어요.
+          <br><br>
+          진척이 보이지 않으면 불안이 커집니다. 
+          해지 통보가 올 수도 있다는 두려움, 데뷔하지 못할 수도 있다는 감각.
+          그 불안의 뿌리는 "내가 나아지고 있는지 모른다"는 것입니다.
+        </p>
+      </div>
+      <div class="quote-block">
+        <p class="quote-text">
+          "레슨 피드백을 받는데 그게 쌓이고 해소되는 과정이 기록되지 않으니까 
+          성장 실감이 없는 거예요."
+        </p>
+        <p class="quote-source">— 현직 연습생 인터뷰</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- FEATURE / APP MOCK -->
+  <section class="feature section" id="waitlist">
+    <div class="feature-header">
+      <p class="section-label" style="text-align:center">Trace가 하는 일</p>
+      <h2 class="feature-title">피드백을 기록하면<br>성장이 보입니다</h2>
+      <p class="feature-sub">텍스트로 입력한 레슨 피드백이 시계열로 쌓이고, 어떤 것이 해결됐는지 한눈에 확인하세요.</p>
+    </div>
+
+    <!-- APP MOCK -->
+    <div class="app-mock">
+      <div class="app-header">
+        <div>
+          <div class="app-date">2025년 1월 — 4월</div>
+          <div class="app-title-text">나의 성장 기록</div>
+        </div>
+        <div class="growth-badge">+47% 개선</div>
+      </div>
+
+      <div class="timeline">
+        <div class="timeline-item">
+          <div class="tl-date">1월 8일</div>
+          <div class="tl-content">
+            <span class="tl-tag dance">댄스</span>
+            <div class="tl-text">업다운 리듬 살리기 — 팝핀 스탑 포인트 부정확</div>
+          </div>
+        </div>
+        <div class="timeline-item">
+          <div class="tl-date">2월 14일</div>
+          <div class="tl-content">
+            <span class="tl-tag vocal">보컬</span>
+            <div class="tl-text">고음 구간 호흡 연결이 끊김, 복식호흡 의식적으로</div>
+          </div>
+        </div>
+        <div class="timeline-item">
+          <div class="tl-date">3월 22일</div>
+          <div class="tl-content">
+            <span class="tl-tag dance">댄스</span>
+            <div class="tl-text">팝핀 스탑 포인트 안정됨</div>
+            <div class="tl-resolved">1월 8일 피드백 해결됨</div>
+          </div>
+        </div>
+        <div class="timeline-item">
+          <div class="tl-date">4월 10일</div>
+          <div class="tl-content">
+            <span class="tl-tag resolved">해결</span>
+            <div class="tl-text">고음 호흡 연결 개선 확인. 강사 평가 향상.</div>
+            <div class="tl-resolved">2월 14일 피드백 해결됨</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="growth-section">
+        <div class="growth-label">영역별 피드백 해결률</div>
+        <div class="growth-item">
+          <div class="growth-item-header"><span>댄스</span><span>73%</span></div>
+          <div class="growth-bar-bg"><div class="growth-bar-fill" style="width:73%"></div></div>
+        </div>
+        <div class="growth-item">
+          <div class="growth-item-header"><span>보컬</span><span>58%</span></div>
+          <div class="growth-bar-bg"><div class="growth-bar-fill" style="width:58%"></div></div>
+        </div>
+        <div class="growth-item">
+          <div class="growth-item-header"><span>표현력</span><span>40%</span></div>
+          <div class="growth-bar-bg"><div class="growth-bar-fill" style="width:40%"></div></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- HOW IT WORKS -->
+  <section class="how section">
+    <div class="how-inner">
+      <h2 class="how-title">어떻게 작동하나요</h2>
+      <div class="steps">
+        <div class="step">
+          <div class="step-num">01</div>
+          <h3 class="step-title">피드백 기록</h3>
+          <p class="step-desc">레슨이 끝나고 받은 피드백을 짧게 입력하세요. 카테고리(댄스/보컬/표현력)와 날짜가 자동으로 쌓입니다.</p>
+        </div>
+        <div class="step">
+          <div class="step-num">02</div>
+          <h3 class="step-title">해결 표시</h3>
+          <p class="step-desc">같은 피드백이 다음 레슨에서 나오지 않았다면? 해결 완료로 체크하세요. 성장의 증거가 됩니다.</p>
+        </div>
+        <div class="step">
+          <div class="step-num">03</div>
+          <h3 class="step-title">성장 시각화</h3>
+          <p class="step-desc">"3개월 전엔 이 문제였는데 지금은 해결됐어요." 객관적인 증거로 불안을 줄이세요.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CTA -->
+  <section class="cta section">
+    <h2 class="cta-title">성장을 <em>느끼고</em> 싶다면<br>지금 등록하세요</h2>
+    <p class="cta-desc">출시 전 사전 등록자에게 가장 먼저 초대장을 보내드립니다.</p>
+    <div class="cta-form">
+      <form class="waitlist-form" id="cta-form" onsubmit="handleSubmit(event, 'cta')">
+        <input type="email" placeholder="이메일 주소" required />
+        <button type="submit">사전 등록</button>
+      </form>
+      <div style="width:400px; text-align:left">
+        <p class="cta-ask">어떤 기능이 가장 필요하세요? <span style="color:rgba(232,228,220,0.3)">(선택)</span></p>
+        <textarea class="cta-ask-input" id="feature-ask" placeholder="자유롭게 적어주세요 — 제품 만드는 데 반영됩니다"></textarea>
+      </div>
+      <p class="success-msg" id="cta-success">✓ 등록됐어요. 출시 소식 전해드릴게요.</p>
+    </div>
+  </section>
+
+  <!-- FOOTER -->
+  <footer>
+    <div class="footer-logo">Trace</div>
+    <p class="footer-note">© 2025 Trace. 연습생을 위한 성장 기록.</p>
+  </footer>
+
+  <script>
+    // Form handling (Google Forms or Airtable endpoint 연결 예정)
+    function handleSubmit(e, formId) {
+      e.preventDefault();
+      const form = e.target;
+      const email = form.querySelector('input[type="email"]').value;
+      const note = document.getElementById('feature-ask')?.value || '';
+
+      // TODO: Replace with actual endpoint
+      // fetch('YOUR_ENDPOINT', { method:'POST', body: JSON.stringify({email, note}) })
+
+      // For now, show success state
+      form.style.display = 'none';
+      const successId = formId === 'hero' ? 'hero-success' : 'cta-success';
+      document.getElementById(successId).style.display = 'block';
+
+      // Store locally for now
+      console.log('Registered:', email, note);
+
+      // Track event
+      if (window.gtag) gtag('event', 'waitlist_signup', { email_domain: email.split('@')[1] });
+    }
+
+    // Simple scroll animation
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.style.opacity = '1';
+          entry.target.style.transform = 'translateY(0)';
+        }
+      });
+    }, { threshold: 0.1 });
+
+    document.querySelectorAll('.step, .problem-layout > *, .app-mock').forEach(el => {
+      el.style.opacity = '0';
+      el.style.transform = 'translateY(20px)';
+      el.style.transition = 'opacity 0.6s ease, transform 0.6s ease';
+      observer.observe(el);
+    });
+  </script>
+
+</body>
+</html>
